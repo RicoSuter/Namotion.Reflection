@@ -419,6 +419,34 @@ namespace Namotion.Reflection.Tests
         }
 
         [Fact]
+        public void WhenArrayListHasOverloadedGetEnumerator_ThenEnumerableItemTypeIsNull()
+        {
+            var type = typeof(ArrayList);
+
+            Assert.Null(type.ToContextualType().EnumerableItemType);
+            Assert.Null(type.GetEnumerableItemType());
+        }
+
+        public class CollectionWithGenericOverload : NullableStringCollection
+        {
+            public IEnumerator<T> GetEnumerator<T>()
+            {
+                return this.OfType<T>().GetEnumerator();
+            }
+        }
+
+        [Fact]
+        public void WhenGetEnumeratorHasGenericOverload_ThenNonGenericMethodProvidesItemType()
+        {
+            var type = typeof(CollectionWithGenericOverload);
+            var itemType = type.ToContextualType().EnumerableItemType;
+
+            Assert.Equal(typeof(string), itemType!.Type);
+            Assert.Equal(Nullability.Nullable, itemType.Nullability);
+            Assert.Equal(typeof(string), type.GetEnumerableItemType());
+        }
+
+        [Fact]
         public void NullableStringCollectionTests()
         {
             var properties = typeof(NullableStringCollectionTestClass).GetProperties();

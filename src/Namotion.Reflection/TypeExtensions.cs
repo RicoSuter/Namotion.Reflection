@@ -89,7 +89,7 @@ namespace Namotion.Reflection
                 return elementType;
             }
 
-            var getEnumeratorMethod = type.ToContextualType().Methods.SingleOrDefault(m => m.Name == "GetEnumerator");
+            var getEnumeratorMethod = type.ToContextualType().GetEnumeratorMethod();
             if (getEnumeratorMethod != null)
             {
                 var genericTypeArguments = type.GetGenericTypeArgumentsOfTypeOrBaseTypes();

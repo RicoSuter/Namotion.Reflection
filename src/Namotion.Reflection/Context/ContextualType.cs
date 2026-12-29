@@ -123,6 +123,12 @@ namespace Namotion.Reflection
             }
         }
 
+        internal ContextualMethodInfo? GetEnumeratorMethod()
+        {
+            return Methods.SingleOrDefault(m =>
+                m.Name == "GetEnumerator" && m.Parameters.Length == 0 && !m.MethodInfo.IsGenericMethod);
+        }
+
         private ContextualType? _enumerableItemType;
 
         /// <summary>
@@ -140,7 +146,7 @@ namespace Namotion.Reflection
                         return elementType;
                     }
 
-                    var getEnumeratorMethod = Methods.SingleOrDefault(m => m.Name == "GetEnumerator");
+                    var getEnumeratorMethod = GetEnumeratorMethod();
                     if (getEnumeratorMethod != null)
                     {
                         if (GenericArguments?.Length == 1)

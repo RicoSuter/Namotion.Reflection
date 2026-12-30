@@ -269,12 +269,12 @@ namespace Namotion.Reflection
                                 .GetRuntimeProperties()
                                 .Select(property =>
                                 {
-                                    if (TypeInfo.IsGenericType && !TypeInfo.ContainsGenericParameters)
+                                    if (TypeInfo.IsGenericType && !TypeInfo.ContainsGenericParameters && property.DeclaringType == Type)
                                     {
+                                        // Overloaded indexers share a name, but each keeps its definition's metadata token.
                                         var genericType = TypeInfo.GetGenericTypeDefinition();
-                                        var genericProperty = genericType
-                                            .GetRuntimeProperties()
-                                            .SingleOrDefault(p => p.Name == property.Name && p.DeclaringType == genericType);
+                                        var genericProperty = genericType.GetTypeInfo().DeclaredProperties
+                                            .SingleOrDefault(p => p.MetadataToken == property.MetadataToken);
 
                                         if (genericProperty != null && genericProperty.PropertyType.IsGenericParameter)
                                         {

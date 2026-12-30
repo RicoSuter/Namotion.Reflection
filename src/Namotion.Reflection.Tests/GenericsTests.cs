@@ -89,8 +89,16 @@ namespace Namotion.Reflection.Tests
             DoTest(typeof(StructGenericClass<>).ToContextualType(), Nullability.NotNullable);
         }
 
+        public class OverloadedIndexers<TFirst, TSecond>
+        {
+            public TFirst this[int index] => default!;
+            public TSecond this[string key] => default!;
+        }
+
         public class ClosedGenericsClass
         {
+            public OverloadedIndexers<string, string?> Indexers { get; set; } = default!;
+
             public UnconstrainedNotNullGenericClass<string> NotNull1a { get; set; }
             public UnconstrainedNullableGenericClass<string> NotNull1b { get; set; }
             public NotNullGenericClass<string> NotNull2 { get; set; }
@@ -106,6 +114,18 @@ namespace Namotion.Reflection.Tests
             public string NotNullable { get; set; }
 
             public string? Nullable { get; set; }
+        }
+
+        [Fact]
+        public void OverloadedIndexersKeepTheirGenericArgumentNullability()
+        {
+            var type = typeof(ClosedGenericsClass).ToContextualType();
+            var indexers = type.GetProperty(nameof(ClosedGenericsClass.Indexers))!.PropertyType.Properties;
+
+            var byIndex = indexers.Single(p => p.PropertyInfo.GetIndexParameters().Single().ParameterType == typeof(int));
+            var byKey = indexers.Single(p => p.PropertyInfo.GetIndexParameters().Single().ParameterType == typeof(string));
+            Assert.Equal(Nullability.NotNullable, byIndex.Nullability);
+            Assert.Equal(Nullability.Nullable, byKey.Nullability);
         }
 
         [Fact]
